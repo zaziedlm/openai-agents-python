@@ -1,7 +1,10 @@
 import asyncio
 
+from dotenv import load_dotenv
+
 from agents import Agent, Runner
 
+load_dotenv()
 
 async def main():
     agent = Agent(
