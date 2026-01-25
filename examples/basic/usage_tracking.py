@@ -1,8 +1,11 @@
 import asyncio
 
+from dotenv import load_dotenv
 from pydantic import BaseModel
 
 from agents import Agent, Runner, Usage, function_tool
+
+load_dotenv()
 
 
 class Weather(BaseModel):
@@ -13,33 +16,33 @@ class Weather(BaseModel):
 
 @function_tool
 def get_weather(city: str) -> Weather:
-    """Get the current weather information for a specified city."""
-    return Weather(city=city, temperature_range="14-20C", conditions="Sunny with wind.")
+    """指定した都市の現在の天気を返す。"""
+    return Weather(city=city, temperature_range="14-20C", conditions="晴れ、風あり")
 
 
 def print_usage(usage: Usage) -> None:
-    print("\n=== Usage ===")
-    print(f"Input tokens: {usage.input_tokens}")
-    print(f"Output tokens: {usage.output_tokens}")
-    print(f"Total tokens: {usage.total_tokens}")
-    print(f"Requests: {usage.requests}")
+    print("\n=== 使用量 ===")
+    print(f"入力トークン: {usage.input_tokens}")
+    print(f"出力トークン: {usage.output_tokens}")
+    print(f"合計トークン: {usage.total_tokens}")
+    print(f"リクエスト数: {usage.requests}")
     for i, request in enumerate(usage.request_usage_entries):
-        print(f"  {i + 1}: {request.input_tokens} input, {request.output_tokens} output")
+        print(f"  {i + 1}: 入力 {request.input_tokens}, 出力 {request.output_tokens}")
 
 
 async def main() -> None:
     agent = Agent(
         name="Usage Demo",
-        instructions="You are a concise assistant. Use tools if needed.",
+        instructions="あなたは簡潔なアシスタントです。必要に応じてツールを使ってください。",
         tools=[get_weather],
     )
 
-    result = await Runner.run(agent, "What's the weather in Tokyo?")
+    result = await Runner.run(agent, "東京の天気は？")
 
-    print("\nFinal output:")
+    print("\n最終出力:")
     print(result.final_output)
 
-    # Access usage from the run context
+    # ランのコンテキストから使用量を参照する。
     print_usage(result.context_wrapper.usage)
 
 

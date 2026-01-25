@@ -3,7 +3,11 @@ import random
 from dataclasses import dataclass
 from typing import Literal
 
+from dotenv import load_dotenv
+
 from agents import Agent, RunContextWrapper, Runner
+
+load_dotenv()
 
 
 @dataclass
@@ -16,11 +20,11 @@ def custom_instructions(
 ) -> str:
     context = run_context.context
     if context.style == "haiku":
-        return "Only respond in haikus."
+        return "日本語で俳句のみ返してください。"
     elif context.style == "pirate":
-        return "Respond as a pirate."
+        return "海賊口調で返してください。"
     else:
-        return "Respond as a robot and say 'beep boop' a lot."
+        return "ロボット風の口調で、語尾に「ピコピコ」をよく付けてください。"
 
 
 agent = Agent(
@@ -31,13 +35,13 @@ agent = Agent(
 
 async def main():
     context = CustomContext(style=random.choice(["haiku", "pirate", "robot"]))
-    print(f"Using style: {context.style}\n")
+    print(f"使用スタイル: {context.style}\n")
 
-    user_message = "Tell me a joke."
-    print(f"User: {user_message}")
+    user_message = "ジョークを1つ教えてください。"
+    print(f"ユーザー: {user_message}")
     result = await Runner.run(agent, user_message, context=context)
 
-    print(f"Assistant: {result.final_output}")
+    print(f"アシスタント: {result.final_output}")
 
 
 if __name__ == "__main__":
@@ -47,24 +51,22 @@ if __name__ == "__main__":
 """
 $ python examples/basic/dynamic_system_prompt.py
 
-Using style: haiku
+使用スタイル: haiku
 
-User: Tell me a joke.
-Assistant: Why don't eggs tell jokes?
-They might crack each other's shells,
-leaving yolk on face.
-
-$ python examples/basic/dynamic_system_prompt.py
-Using style: robot
-
-User: Tell me a joke.
-Assistant: Beep boop! Why was the robot so bad at soccer? Beep boop... because it kept kicking up a debug! Beep boop!
+ユーザー: ジョークを1つ教えてください。
+アシスタント: 卵たちは
+笑いこらえる殻の中
+黄身こぼれそう
 
 $ python examples/basic/dynamic_system_prompt.py
-Using style: pirate
+使用スタイル: robot
 
-User: Tell me a joke.
-Assistant: Why did the pirate go to school?
+ユーザー: ジョークを1つ教えてください。
+アシスタント: ピコピコ。ロボットはなぜサッカーが苦手？ ピコピコ。バグばかりキックするからです。ピコピコ。
 
-To improve his arrr-ticulation! Har har har! 🏴‍☠️
+$ python examples/basic/dynamic_system_prompt.py
+使用スタイル: pirate
+
+ユーザー: ジョークを1つ教えてください。
+アシスタント: ヨーホー！海賊が学校へ行く理由？ さらなる「アール」発音のためだ！ハッハッハ！
 """
